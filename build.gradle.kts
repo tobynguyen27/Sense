@@ -176,7 +176,7 @@ publishing {
     repositories {
         maven {
             val targetRepo = if (isRelease) "releases" else "snapshots"
-            url = uri("https://maven.tobynguyen.dev/$targetRepo")
+            url = uri("https://vert.tobynguyen.net/$targetRepo")
 
             credentials {
                 username = System.getenv("MAVEN_USERNAME")
