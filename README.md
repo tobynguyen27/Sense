@@ -25,7 +25,7 @@ Add a maven repository to your `build.gradle`.
 
 ```groovy
 maven {
-    url "https://maven.tobynguyen.dev/releases"
+    url "https://vert.tobynguyen.net/releases"
 }
 ```
 
@@ -33,7 +33,7 @@ Then declare CodeBebeLib as a dependency
 
 ```groovy
 dependencies {
-    modImplementation("dev.tobynguyen27:sense:<version>")
+    modImplementation("net.tobynguyen27:sense:<version>")
 }
 ```
 
