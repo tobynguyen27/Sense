@@ -20,7 +20,7 @@ val mod_id = project.findProperty("mod_id") as String
 val mod_name = project.findProperty("mod_name") as String
 val mod_version = project.findProperty("mod_version") as String
 val mod_description = project.findProperty("mod_description") as String
-val mod_license = project.findProperty("mod_license") as?String
+val mod_license = project.findProperty("mod_license") as String
 val maven_group = project.findProperty("maven_group") as String
 
 version = if (isRelease) mod_version else "$mod_version-build.$runNumber"
