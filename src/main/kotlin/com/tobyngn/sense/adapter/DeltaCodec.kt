@@ -10,7 +10,9 @@ interface DeltaCodec<T> {
 
 class ListDeltaCodec<E>(private val element: TypeAdapter<E>) : DeltaCodec<List<E>> {
     override fun write(buf: FriendlyByteBuf, base: List<E>?, value: List<E>): List<E> {
-        val changed = if (base == null) null else value.indices.filter { it >= base.size || !element.equals(base[it], value[it]) }
+        val changed =
+            if (base == null) null
+            else value.indices.filter { it >= base.size || !element.equals(base[it], value[it]) }
         if (changed == null || changed.size * 2 > value.size) {
             buf.writeBoolean(false)
             buf.writeVarInt(value.size)
@@ -25,7 +27,9 @@ class ListDeltaCodec<E>(private val element: TypeAdapter<E>) : DeltaCodec<List<E
             element.netCodec.write(buf, value[i])
         }
         val snapshot = ArrayList<E>(value.size)
-        for (i in value.indices) snapshot += if (i < base!!.size && element.equals(base[i], value[i])) base[i] else element.copy(value[i])
+        for (i in value.indices) snapshot +=
+            if (i < base!!.size && element.equals(base[i], value[i])) base[i]
+            else element.copy(value[i])
         return snapshot
     }
 
@@ -71,7 +75,10 @@ class SetDeltaCodec<E>(private val element: TypeAdapter<E>) : DeltaCodec<Set<E>>
     }
 
     override fun read(buf: FriendlyByteBuf, current: Set<E>): Set<E> {
-        if (!buf.readBoolean()) return LinkedHashSet<E>().also { out -> repeat(buf.readVarInt()) { out += element.netCodec.read(buf) } }
+        if (!buf.readBoolean())
+            return LinkedHashSet<E>().also { out ->
+                repeat(buf.readVarInt()) { out += element.netCodec.read(buf) }
+            }
         val out = LinkedHashSet(current)
         repeat(buf.readVarInt()) { out -= element.netCodec.read(buf) }
         repeat(buf.readVarInt()) { out += element.netCodec.read(buf) }
@@ -84,14 +91,19 @@ class SetDeltaCodec<E>(private val element: TypeAdapter<E>) : DeltaCodec<Set<E>>
     }
 }
 
-class MapDeltaCodec<K, V>(private val key: TypeAdapter<K>, private val value: TypeAdapter<V>) : DeltaCodec<Map<K, V>> {
+class MapDeltaCodec<K, V>(private val key: TypeAdapter<K>, private val value: TypeAdapter<V>) :
+    DeltaCodec<Map<K, V>> {
     override fun write(buf: FriendlyByteBuf, base: Map<K, V>?, value: Map<K, V>): Map<K, V> {
         val removed = base?.keys?.filter { it !in value }
-        val changed = base?.let { b -> value.entries.filter { (k, v) -> k !in b || !this.value.equals(b.getValue(k), v) } }
+        val changed = base?.let { b ->
+            value.entries.filter { (k, v) -> k !in b || !this.value.equals(b.getValue(k), v) }
+        }
         if (removed == null || changed == null || (removed.size + changed.size) * 2 > value.size) {
             buf.writeBoolean(false)
             writeEntries(buf, value.entries)
-            return value.entries.associateTo(LinkedHashMap()) { key.copy(it.key) to this.value.copy(it.value) }
+            return value.entries.associateTo(LinkedHashMap()) {
+                key.copy(it.key) to this.value.copy(it.value)
+            }
         }
         buf.writeBoolean(true)
         buf.writeVarInt(removed.size)

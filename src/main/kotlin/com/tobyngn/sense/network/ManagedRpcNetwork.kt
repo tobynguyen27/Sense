@@ -36,9 +36,11 @@ object ManagedRpcNetwork {
             client.execute {
                 try {
                     val pos = data.readBlockPos()
-                    val be = client.level?.getBlockEntity(pos) as? ManagedBlockEntity ?: return@execute
-                    val rpc = be.rpcs.getOrNull(data.readVarInt()) as? ClientRpc<*>
-                        ?: error("No client RPC with that index on ${be.type}")
+                    val be =
+                        client.level?.getBlockEntity(pos) as? ManagedBlockEntity ?: return@execute
+                    val rpc =
+                        be.rpcs.getOrNull(data.readVarInt()) as? ClientRpc<*>
+                            ?: error("No client RPC with that index on ${be.type}")
                     rpc.call(data)
                 } catch (e: Exception) {
                     LOGGER.error("Failed to handle client RPC", e)
@@ -52,18 +54,29 @@ object ManagedRpcNetwork {
     fun receive(player: ServerPlayer, data: FriendlyByteBuf): Boolean {
         val pos = data.readBlockPos()
         val level = player.getLevel()
-        if (!level.isLoaded(pos) || player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_DISTANCE_SQR) return false
+        if (!level.isLoaded(pos) || player.distanceToSqr(Vec3.atCenterOf(pos)) > MAX_DISTANCE_SQR)
+            return false
         val be = level.getBlockEntity(pos) as? ManagedBlockEntity ?: return false
         val index = data.readVarInt()
         val rpc = be.rpcs.getOrNull(index) as? ServerRpc<*>
         if (rpc == null) {
-            LOGGER.warn("{} called missing server RPC {} on {}", player.gameProfile.name, index, be.type)
+            LOGGER.warn(
+                "{} called missing server RPC {} on {}",
+                player.gameProfile.name,
+                index,
+                be.type,
+            )
             return false
         }
         try {
             rpc.call(player, data)
         } catch (e: Exception) {
-            LOGGER.warn("{} sent an invalid call to RPC {}: {}", player.gameProfile.name, rpc.name, e.toString())
+            LOGGER.warn(
+                "{} sent an invalid call to RPC {}: {}",
+                player.gameProfile.name,
+                rpc.name,
+                e.toString(),
+            )
             return false
         }
         return true

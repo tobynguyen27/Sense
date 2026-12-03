@@ -7,15 +7,14 @@ import net.minecraft.resources.ResourceLocation
 import org.slf4j.LoggerFactory
 
 object Sense : ModInitializer {
-	const val MOD_ID: String = "sense"
+    const val MOD_ID: String = "sense"
 
-	private val LOGGER = LoggerFactory.getLogger(MOD_ID)
+    private val LOGGER = LoggerFactory.getLogger(MOD_ID)
 
-	override fun onInitialize() {
-		ManagedSync.init()
-		ManagedRpcNetwork.init()
-	}
+    override fun onInitialize() {
+        ManagedSync.init()
+        ManagedRpcNetwork.init()
+    }
 
-	fun id(path: String): ResourceLocation
-		= ResourceLocation(MOD_ID, path)
+    fun id(path: String): ResourceLocation = ResourceLocation(MOD_ID, path)
 }

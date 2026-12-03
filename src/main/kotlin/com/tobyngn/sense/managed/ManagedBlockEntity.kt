@@ -20,11 +20,12 @@ abstract class ManagedBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state
 
     internal val rpcs = ArrayList<Rpc<*>>()
 
-    override val managedStorage = ManagedStorage(
-        onPersistedChange = ::setChanged,
-        onSyncDirty = ::enqueueSync,
-        onRerender = ::rerender,
-    )
+    override val managedStorage =
+        ManagedStorage(
+            onPersistedChange = ::setChanged,
+            onSyncDirty = ::enqueueSync,
+            onRerender = ::rerender,
+        )
 
     override fun saveAdditional(tag: CompoundTag) {
         super.saveAdditional(tag)
@@ -37,11 +38,13 @@ abstract class ManagedBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state
         else managedStorage.load(tag)
     }
 
-    override fun getUpdateTag(): CompoundTag = CompoundTag().apply {
-        put(SYNC_KEY, CompoundTag().also(managedStorage::saveSync))
-    }
+    override fun getUpdateTag(): CompoundTag =
+        CompoundTag().apply {
+            put(SYNC_KEY, CompoundTag().also(managedStorage::saveSync))
+        }
 
-    override fun getUpdatePacket(): Packet<ClientGamePacketListener> = ClientboundBlockEntityDataPacket.create(this)
+    override fun getUpdatePacket(): Packet<ClientGamePacketListener> =
+        ClientboundBlockEntityDataPacket.create(this)
 
     override fun setLevel(level: Level) {
         super.setLevel(level)
@@ -64,7 +67,9 @@ abstract class ManagedBlockEntity(type: BlockEntityType<*>, pos: BlockPos, state
     }
 
     private fun rerender() {
-        level?.takeIf { it.isClientSide }?.sendBlockUpdated(blockPos, blockState, blockState, Block.UPDATE_IMMEDIATE)
+        level
+            ?.takeIf { it.isClientSide }
+            ?.sendBlockUpdated(blockPos, blockState, blockState, Block.UPDATE_IMMEDIATE)
     }
 
     companion object {
