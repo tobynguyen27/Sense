@@ -2,8 +2,12 @@ package com.tobyngn.sense.adapter
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.DataResult
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import com.tobyngn.sense.network.NetCodec
 import com.tobyngn.sense.network.NetCodecs
 import java.util.UUID
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant
+import net.fabricmc.fabric.api.transfer.v1.storage.base.ResourceAmount
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Registry
 import net.minecraft.core.SerializableUUID
@@ -29,6 +33,29 @@ object TypeAdapters {
             ItemStack::copy,
         )
     val NBT = TypeAdapter(CompoundTag.CODEC, NetCodecs.NBT, copy = CompoundTag::copy)
+    val FLUID_VARIANT =
+        TypeAdapter(
+            CompoundTag.CODEC.xmap(FluidVariant::fromNbt) { it.toNbt() },
+            NetCodec.of<FluidVariant>({ b, v -> v.toPacket(b) }) { FluidVariant.fromPacket(it) },
+        )
+    val FLUID =
+        TypeAdapter<ResourceAmount<FluidVariant>>(
+            RecordCodecBuilder.create { i ->
+                i.group(
+                        FLUID_VARIANT.codec.fieldOf("variant").forGetter { it.resource() },
+                        Codec.LONG.fieldOf("amount").forGetter { it.amount() },
+                    )
+                    .apply(i, ::ResourceAmount)
+            },
+            NetCodec.of(
+                { b, v ->
+                    v.resource().toPacket(b)
+                    b.writeVarLong(v.amount())
+                },
+            ) {
+                ResourceAmount(FluidVariant.fromPacket(it), it.readVarLong())
+            },
+        )
 
     inline fun <reified E : Enum<E>> enum(): TypeAdapter<E> =
         TypeAdapter(
