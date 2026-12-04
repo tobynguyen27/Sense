@@ -3,14 +3,15 @@ package com.tobyngn.sense.energy
 import com.tobyngn.sense.managed.ManagedField
 import com.tobyngn.sense.managed.ManagedHolder
 import com.tobyngn.sense.managed.ManagedSpec
+import kotlin.properties.ReadOnlyProperty
+import kotlin.reflect.KProperty
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant
 import team.reborn.energy.api.EnergyStorage
-import kotlin.properties.ReadOnlyProperty
-import kotlin.reflect.KProperty
 
-class ManagedEnergyStorage internal constructor(
+class ManagedEnergyStorage
+internal constructor(
     private val field: ManagedField<Long>,
     private val property: KProperty<*>,
     private val capacity: Long,
@@ -55,14 +56,25 @@ class ManagedEnergyStorage internal constructor(
     override fun readSnapshot(snapshot: Long) = setAmount(snapshot)
 }
 
-class ManagedEnergySpec internal constructor(
+class ManagedEnergySpec
+internal constructor(
     private val spec: ManagedSpec<Long>,
     private val capacity: Long,
     private val maxInsert: Long,
     private val maxExtract: Long,
 ) {
-    operator fun provideDelegate(thisRef: ManagedHolder, property: KProperty<*>): ReadOnlyProperty<Any?, ManagedEnergyStorage> {
-        val storage = ManagedEnergyStorage(spec.provideDelegate(thisRef, property), property, capacity, maxInsert, maxExtract)
+    operator fun provideDelegate(
+        thisRef: ManagedHolder,
+        property: KProperty<*>,
+    ): ReadOnlyProperty<Any?, ManagedEnergyStorage> {
+        val storage =
+            ManagedEnergyStorage(
+                spec.provideDelegate(thisRef, property),
+                property,
+                capacity,
+                maxInsert,
+                maxExtract,
+            )
         return ReadOnlyProperty { _, _ -> storage }
     }
 }
