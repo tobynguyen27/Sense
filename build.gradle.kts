@@ -8,7 +8,6 @@ plugins {
     `maven-publish`
 }
 
-
 val runNumber: String =
     if (System.getenv("GITHUB_RUN_NUMBER") == null) "9999" else System.getenv("GITHUB_RUN_NUMBER")
 val isRelease = project.hasProperty("release")
@@ -43,7 +42,7 @@ dependencies {
         loom.layered {
             officialMojangMappings()
             parchment("org.parchmentmc.data:parchment-1.18.2:2022.11.06@zip")
-        }
+        },
     )
 
     modImplementation(libs.fabric.loader)
