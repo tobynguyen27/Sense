@@ -48,6 +48,7 @@ dependencies {
     modImplementation(libs.fabric.loader)
     modImplementation(libs.fabric.api)
     modImplementation(libs.fabric.kotlin)
+    modApi(libs.energy)
 
     modLocalRuntime(libs.modmenu) { exclude(group = "net.fabricmc") }
 }
