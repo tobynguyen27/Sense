@@ -1,13 +1,13 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("net.fabricmc.fabric-loom-remap")
-    id("org.jetbrains.kotlin.jvm") version "2.5.0"
-    id("com.diffplug.spotless") version "8.12.0"
-
-    `maven-publish`
+    alias(libs.plugins.loom)
+    alias(libs.plugins.kotlin)
+    alias(libs.plugins.spotless)
     idea
+    `maven-publish`
 }
+
 
 val runNumber: String =
     if (System.getenv("GITHUB_RUN_NUMBER") == null) "9999" else System.getenv("GITHUB_RUN_NUMBER")
@@ -38,26 +38,19 @@ repositories {
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
+    minecraft(libs.minecraft)
     mappings(
         loom.layered {
             officialMojangMappings()
             parchment("org.parchmentmc.data:parchment-1.18.2:2022.11.06@zip")
-        },
+        }
     )
 
-    modLocalRuntime("com.terraformersmc:modmenu:3.2.5") { exclude(group = "net.fabricmc") }
+    modImplementation(libs.fabric.loader)
+    modImplementation(libs.fabric.api)
+    modImplementation(libs.fabric.kotlin)
 
-    modImplementation(
-        "net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}",
-    )
-    modImplementation(
-        "net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}",
-    )
-    modImplementation(
-        "net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}",
-    )
+    modLocalRuntime(libs.modmenu) { exclude(group = "net.fabricmc") }
 }
 
 tasks.processResources {
